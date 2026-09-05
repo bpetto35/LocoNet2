@@ -9,11 +9,9 @@
 #define LNCV_REQID_CFGWRITE 32
 #define LNCV_REQID_CFGREQUEST 33
 
-std::function<int8_t (uint16_t) > cvIsDestinationDefaultImplCb { [] (uint16_t src) { return 1; } };
 
 LocoNetCVAccess::LocoNetCVAccess (LocoNet& locoNet) : _locoNet (locoNet)
 {
-    _cvIsDestinationCallback = cvIsDestinationDefaultImplCb;
     _locoNet.onPacket (OPC_IMM_PACKET, std::bind (&LocoNetCVAccess::processMessage, this, std::placeholders::_1));
     _locoNet.onPacket (OPC_PEER_XFER, std::bind (&LocoNetCVAccess::processMessage, this, std::placeholders::_1));
 }
@@ -26,11 +24,6 @@ void LocoNetCVAccess::onCvWrite(std::function<int8_t(uint16_t, uint16_t, uint16_
     _cvWriteCallback = callback;
 }
 
-void LocoNetCVAccess::onCvIsDestinationCallback (std::function<int8_t (uint16_t) > callback)
-{
-    _cvIsDestinationCallback = callback;
-}
-
 void LocoNetCVAccess::processMessage (const lnMsg* rxPacket) {
     lnMsg rxCopy = *rxPacket;
     lnMsg* lnPacket = &rxCopy;
@@ -41,7 +34,7 @@ void LocoNetCVAccess::processMessage (const lnMsg* rxPacket) {
 
         switch (lnPacket->ub.ReqId) {
             case LNCV_REQID_CFGREAD:
-                if (_cvReadCallback && _cvIsDestinationCallback && _cvIsDestinationCallback (lnPacket->ub.SRC)) {
+                if (_cvReadCallback) {
                     uint16_t val = 0;
                     int8_t ret = _cvReadCallback(lnPacket->ub.payload.data.deviceClass, lnPacket->ub.payload.data.lncvNumber, val);
                     if (ret == 0) {
@@ -53,7 +46,7 @@ void LocoNetCVAccess::processMessage (const lnMsg* rxPacket) {
                 }
                 break;
             case LNCV_REQID_CFGWRITE:
-                if (_cvWriteCallback && _cvIsDestinationCallback && _cvIsDestinationCallback (lnPacket->ub.SRC)) {
+                if (_cvWriteCallback) {
                     int8_t ret = _cvWriteCallback(lnPacket->ub.payload.data.deviceClass, lnPacket->ub.payload.data.lncvNumber, lnPacket->ub.payload.data.lncvValue);
                     if (ret >= 0) {
                         _locoNet.send(OPC_LONG_ACK, (0x7F & lnPacket->ub.command), ret);

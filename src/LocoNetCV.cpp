@@ -41,8 +41,8 @@ void LocoNetCV::processMessage(const lnMsg* rxPacket) {
                 }
             } else if (lnPacket->ub.payload.data.flags == LNCV_FLAG_PRON) {
                 if (_progStartCallback) {
-                    uint16_t artNr = 0;
-                    uint16_t modAddr = 0;
+                    uint16_t artNr = lnPacket->ub.payload.data.deviceClass;
+                    uint16_t modAddr = lnPacket->ub.payload.data.lncvValue;
                     if (_progStartCallback(artNr, modAddr) == 0) {
                         lnMsg response;
                         _cvAccess->makeLncvResponse(response.ub, lnPacket->ub.SRC, artNr, 0x00, modAddr, 0x80);
