@@ -65,7 +65,9 @@ private:
     void startCDBackoffTimer();
     bool hasCDBackoffTimerExpired (uint8_t PrioDelay = 0);
 
+protected:
     Stream * 	_serialPort;
+private:
     uint32_t 	_cdBackoffStart;
     uint32_t 	_cdBackoffTimeout;
     uint32_t 	_collisionTimeout;

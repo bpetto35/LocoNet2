@@ -41,46 +41,16 @@
 LocoNetStreamUnoR4::LocoNetStreamUnoR4 (UART * serialPort, LocoNetBus *bus) : LocoNetStream (bus)
 {
     _serialPort = serialPort;
-// 	_rxPin = rxPin;
-// 	_txPin = txPin;
-// 	_rxPinInvert = rxPinInvert;
-// 	_txPinInvert = txPinInvert;
 };
 
 void LocoNetStreamUnoR4::start (void)
 {
     begin (_serialPort);
 
-// 	_serialPort->setRX(_rxPin);
-// 	_serialPort->setTX(_txPin);
-//
-// 	_serialPort->setFIFOSize(8);
-    _serialPort->begin (LOCONET_BAUD);
-//
-// 	if(_rxPinInvert)
-// 		gpio_set_inover(_rxPin, GPIO_OVERRIDE_INVERT);
-//
-// 	if(_txPinInvert)
-// 		gpio_set_outover(_txPin, GPIO_OVERRIDE_INVERT);
-//
-    _instance = this;
-// 	attachInterrupt(UART1_RX_PIN, isr, FALLING);
+    static_cast<UART*> (_serialPort)->begin (LOCONET_BAUD);
 };
 
-void LocoNetStreamUnoR4::finish (void)
-{
-    detachInterrupt (UART1_RX_PIN);
-}
-
-// The Interrupt Handler glue was from this forum post:
-// https://forum.arduino.cc/t/use-attachinterrupt-with-a-class-method-function/301108/9
-
-LocoNetStreamUnoR4 * LocoNetStreamUnoR4::_instance;
-
-void LocoNetStreamUnoR4::isr (void)
-{
-    _instance->handleLocoNetActivityInterrupt();
-}
+void LocoNetStreamUnoR4::finish (void) {}
 
 void LocoNetStreamUnoR4::handleLocoNetActivityInterrupt (void)
 {
@@ -89,23 +59,13 @@ void LocoNetStreamUnoR4::handleLocoNetActivityInterrupt (void)
 
 bool LocoNetStreamUnoR4::isBusy (void)
 {
-// 	if(!digitalRead(UART1_RX_PIN))	// If the Rx Pin is LOW then the UART will be active so return true
-// 		return true;
-
     return (micros() - _LastLocoNetActivityMicros) < LocoNetRxByteMicros;
 };
 
-void LocoNetStreamUnoR4::beforeSend (void) {};
+void LocoNetStreamUnoR4::beforeSend (void) {}
 
-void LocoNetStreamUnoR4::afterSend (void) {};
+void LocoNetStreamUnoR4::afterSend (void) {}
 
-void LocoNetStreamUnoR4::sendBreak (void)
-{
-    // Until I can get a better solution like calling the UART Break function,
-    // inverting the Tx Pin as appropriate is as good as it gets for now
-// 	gpio_set_outover(_txPin, _txPinInvert ? GPIO_OVERRIDE_NORMAL : GPIO_OVERRIDE_INVERT);
-// 	delayMicroseconds(CollisionTimeoutIncrement);
-// 	gpio_set_outover(_txPin, _txPinInvert ? GPIO_OVERRIDE_INVERT : GPIO_OVERRIDE_NORMAL);
-};
+void LocoNetStreamUnoR4::sendBreak (void) {}
 
 #endif

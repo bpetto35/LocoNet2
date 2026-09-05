@@ -13,8 +13,9 @@ class LocoNetCVAccess {
 public:
     LocoNetCVAccess(LocoNet& locoNet);
 
-    void onCvRead(std::function<int8_t(uint16_t, uint16_t, uint16_t&)> callback);
-    void onCvWrite(std::function<int8_t(uint16_t, uint16_t, uint16_t)> callback);
+    void onCvRead (std::function<int8_t (uint16_t, uint16_t, uint16_t&) > callback);
+    void onCvWrite (std::function<int8_t (uint16_t, uint16_t, uint16_t) > callback);
+    void onCvIsDestinationCallback (std::function<int8_t (uint16_t) > callback);
 
     void makeLncvResponse(UhlenbrockMsg& ub, uint8_t src, uint16_t dev, uint16_t cv, uint16_t val, uint8_t flags);
     void computePxctFromBytes(UhlenbrockMsg& ub);
@@ -24,6 +25,7 @@ private:
     void processMessage(const lnMsg* msg);
 
     LocoNet& _locoNet;
-    std::function<int8_t(uint16_t, uint16_t, uint16_t&)> _cvReadCallback;
-    std::function<int8_t(uint16_t, uint16_t, uint16_t)> _cvWriteCallback;
+    std::function<int8_t (uint16_t, uint16_t, uint16_t&) > _cvReadCallback;
+    std::function<int8_t (uint16_t, uint16_t, uint16_t) > _cvWriteCallback;
+    std::function<int8_t (uint16_t) > _cvIsDestinationCallback;
 };

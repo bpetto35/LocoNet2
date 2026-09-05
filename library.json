@@ -26,7 +26,7 @@
     "version": "2.2.3",
     "license": "GPL-2.0-or-later",
     "frameworks": "arduino",
-    "platforms": "espressif32",
+    "platforms": "*",
     "dependencies": {
     	"etlcpp/Embedded Template Library - Arduino": "^20.38.2"
     },
