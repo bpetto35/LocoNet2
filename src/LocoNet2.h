@@ -227,7 +227,8 @@ LnMsg makeLongAck (uint8_t replyToOpc, uint8_t ack);
 
 LnMsg makeMsg (uint8_t OpCode, uint8_t Data1, uint8_t Data2);
 
-LnMsg makeSwRec (uint16_t address, bool output, bool thrown);
+LnMsg makeSwRec (uint16_t address, bool output, bool thrown); // Format a OPC_SW_REQ
+LnMsg makeSwRep (uint16_t address, bool output, bool thrown); // Format a complete OPC_SW_STATE
 
 uint8_t writeChecksum (LnMsg &msg);
 
@@ -237,6 +238,7 @@ LN_STATUS requestSwitch (LocoNetBus *ln, uint16_t Address, uint8_t Output, uint8
 LN_STATUS reportSwitch (LocoNetBus *ln, uint16_t Address);
 LN_STATUS reportSensor (LocoNetBus *ln, uint16_t Address, uint8_t State);
 LN_STATUS reportPower (LocoNetBus *ln, bool state);
+LN_STATUS reportSwitchState (LocoNetBus *ln, uint16_t Address, uint8_t Output, uint8_t Direction);
 
 void sendStationaryInterrogateCommand(LocoNetBus *ln, uint16_t baseAddress);
 void sendStationaryInterrogateCommand(LocoNetBus *ln);

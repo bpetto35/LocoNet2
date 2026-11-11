@@ -39,6 +39,9 @@
 
 #include <LocoNetStream.h>
 
+// RX PIN of Serial1 is D0
+#define LN_RX_PIN 0
+
 class LocoNetStreamUnoR4: public LocoNetStream
 {
 public:
@@ -51,10 +54,10 @@ public:
     void afterSend (void);
     void sendBreak (void);
 
-    void handleLocoNetActivityInterrupt (void);
+    // void handleLocoNetActivityInterrupt (void);
 
 private:
 
-    uint64_t volatile _LastLocoNetActivityMicros;
+    // uint64_t volatile _LastLocoNetActivityMicros;
 };
 #endif

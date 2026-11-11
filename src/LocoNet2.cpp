@@ -276,6 +276,25 @@ LnMsg makeSwRec (uint16_t address, bool output, bool thrown)
     return makeMsg (OPC_SW_REQ, addrL, addrH);
 }
 
+LnMsg makeSwRep (uint16_t address, bool output, bool thrown)
+{
+    address--;
+    uint8_t addrH = (address >> 7) & 0x0F;
+    uint8_t addrL = address & 0x7F;
+
+    if (output)
+    {
+        addrH |= OPC_SW_REQ_OUT;
+    }
+
+    if (!thrown)
+    {
+        addrH |= OPC_SW_REQ_DIR;
+    }
+
+    return makeMsg (OPC_SW_STATE, addrL, addrH);
+}
+
 
 LN_STATUS requestSwitch (LocoNetBus *ln, uint16_t address, uint8_t output, uint8_t direction)
 {
@@ -286,6 +305,11 @@ LN_STATUS reportSwitch (LocoNetBus *ln, uint16_t Address)
 {
     Address -= 1;
     return ln->broadcast (makeMsg (OPC_SW_STATE, (Address & 0x7F), ( (Address >> 7) & 0x0F)));
+}
+
+LN_STATUS reportSwitchState (LocoNetBus *ln, uint16_t address, uint8_t output, uint8_t direction)
+{
+    return ln->broadcast (makeSwRep (address, output==1, direction==0));
 }
 
 LN_STATUS reportSensor (LocoNetBus *ln,  uint16_t Address, uint8_t State)
@@ -464,8 +488,8 @@ void LocoNetDispatcher::onSwitchReport (std::function<void (uint16_t, bool, bool
     onPacket (OPC_SW_REP, [callback] (const LnMsg *packet)
     {
         uint16_t address = (packet->srq.sw1 | ( (packet->srq.sw2 & 0x0F) << 7)) + 1;
-        DEBUG ("Switch Report addr:%d, out:%d, dir:%d", address, packet->srq.sw2 & OPC_SW_REP_HI, packet->srq.sw2 & OPC_SW_REP_SW);
-        callback (address, packet->srq.sw2 & OPC_SW_REP_HI, packet->srq.sw2 & OPC_SW_REP_SW);
+        DEBUG ("Switch Report addr:%d, out:%d, dir:%d", address, packet->srq.sw2 & OPC_SW_REP_OUT, packet->srq.sw2 & OPC_SW_REP_DIR);
+        callback (address, packet->srq.sw2 & OPC_SW_REP_OUT, packet->srq.sw2 & OPC_SW_REP_DIR);
     });
 }
 
@@ -474,8 +498,8 @@ void LocoNetDispatcher::onSwitchState (std::function<void (uint16_t, bool, bool)
     onPacket (OPC_SW_STATE, [callback] (const LnMsg *packet)
     {
         uint16_t address = (packet->srq.sw1 | ( (packet->srq.sw2 & 0x0F) << 7)) + 1;
-        DEBUG ("Switch State addr:%d, out:%d, dir:%d", address, packet->srq.sw2 & OPC_SW_REQ_OUT, packet->srq.sw2 & OPC_SW_REQ_DIR);
-        callback (address, packet->srq.sw2 & OPC_SW_REQ_OUT, packet->srq.sw2 & OPC_SW_REQ_DIR);
+        DEBUG ("Switch State addr:%d, out:%d, dir:%d", address, packet->srq.sw2 & OPC_SW_REP_OUT, packet->srq.sw2 & OPC_SW_REP_DIR);
+        callback (address, packet->srq.sw2 & OPC_SW_REP_OUT, packet->srq.sw2 & OPC_SW_REP_DIR);
     });
 }
 

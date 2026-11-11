@@ -52,14 +52,10 @@ void LocoNetStreamUnoR4::start (void)
 
 void LocoNetStreamUnoR4::finish (void) {}
 
-void LocoNetStreamUnoR4::handleLocoNetActivityInterrupt (void)
-{
-    _LastLocoNetActivityMicros = micros();
-}
-
 bool LocoNetStreamUnoR4::isBusy (void)
 {
-    return (micros() - _LastLocoNetActivityMicros) < LocoNetRxByteMicros;
+    // The way to do it with an R4 is to check if there is something pending on the RX_PIN ie D0
+    return digitalRead(LN_RX_PIN) == LOW;
 };
 
 void LocoNetStreamUnoR4::beforeSend (void) {}

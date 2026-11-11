@@ -150,6 +150,8 @@
 
 #define OPC_SW_REQ_DIR    0x20  /* switch direction - closed/thrown     */
 #define OPC_SW_REQ_OUT    0x10  /* output On/Off                        */
+#define OPC_SW_REP_DIR    0x20  /* switch direction - closed/thrown     */
+#define OPC_SW_REP_OUT    0x10  /* output On/Off                        */
 
 #define OPC_LOCO_SPD_ESTOP 0x01 /* emergency stop command               */
 #define OPC_SE             0xE4 /* Opcode Security Element              */
