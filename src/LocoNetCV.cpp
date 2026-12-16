@@ -14,6 +14,7 @@
 LocoNetCV::LocoNetCV(LocoNet& locoNet) : _locoNet(locoNet) {
     _cvAccess = new LocoNetCVAccess(locoNet);
     _locoNet.onPacket(OPC_IMM_PACKET, std::bind(&LocoNetCV::processMessage, this, std::placeholders::_1));
+    _locoNet.onPacket(OPC_PEER_XFER, std::bind (&LocoNetCV::processMessage, this, std::placeholders::_1));
     _cvAccess->onCvRead(std::bind(&LocoNetCV::cvRead, this, std::placeholders::_1, std::placeholders::_2, std::placeholders::_3));
     _cvAccess->onCvWrite(std::bind(&LocoNetCV::cvWrite, this, std::placeholders::_1, std::placeholders::_2, std::placeholders::_3));
 }

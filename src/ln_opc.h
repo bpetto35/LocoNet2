@@ -634,6 +634,9 @@ typedef struct se_t
     uint8_t chksum;        /* exclusive-or checksum for the message                */
 } seMsg;
 
+#ifdef ARDUINO_ARCH_RENESAS
+#pragma pack(push, 1)
+#endif
 typedef union
 {
     uint8_t D[7];
@@ -657,6 +660,9 @@ typedef struct
     uint8_t PXCT1;     // MSBs of following data
     UhlenbrockMsgPayload payload; // Data Bytes
 } UhlenbrockMsg;
+#ifdef ARDUINO_ARCH_RENESAS
+#pragma pack(pop)
+#endif
 
 typedef struct
 {
