@@ -1,4 +1,18 @@
 # LocoNet2
+
+## My adaptation
+An adaptation of the original [Loconet2](https://github.com/mrrwa/LocoNet2) library for the Arduino UNO R4 family, developed for use with my custom [sketches and boards](https://github.com/bpetto35/DCC-DIY-Turnout-Controllers).
+
+## My Changes
+1. Enhance LocoNetStreamUnoR4 class
+2. Fix LocoNetCV to operate with JMRI
+3. Add the capability to follow the RX/TX activity using dedicated callbacks
+
+> [!WARNING]  
+> Loconet board must have an inverter on the TX pin.
+
+
+# From original
 A refactor of the original [LocoNet](https://github.com/mrrwa/LocoNet) library to be much more object oriented, with derived classes for each different hardware interface
 
 Currently, the library supports the ESP32 and RPi Pico (RP2040) micro controllers.
