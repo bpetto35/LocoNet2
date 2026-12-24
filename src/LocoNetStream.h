@@ -40,6 +40,7 @@
 #include <Stream.h>
 
 #include "LocoNet2.h"
+#include <functional>
 
 class LocoNetStream: public LocoNetPhy
 {
@@ -50,14 +51,16 @@ public:
     void end();
     void process();
 
+    void onRxActivity(std::function<void()> callback);
+    void onTxActivity(std::function<void()> callback);
 
 protected:
     LN_STATUS sendLocoNetPacketTry (uint8_t *packetData, uint8_t packetLen, unsigned char ucPrioDelay);
 
-    virtual bool isBusy (void);
-    virtual void sendBreak (void);
-    virtual void beforeSend (void);
-    virtual void afterSend (void);
+    virtual bool isBusy (void)     = 0;
+    virtual void sendBreak (void)  = 0;
+    virtual void beforeSend (void) = 0;
+    virtual void afterSend (void)  = 0;
 
 private:
     void startCollisionTimer();
@@ -67,6 +70,9 @@ private:
 
 protected:
     Stream * 	_serialPort;
+    std::function<void()> _rxActivityCallback;
+    std::function<void()> _txActivityCallback;
+
 private:
     uint32_t 	_cdBackoffStart;
     uint32_t 	_cdBackoffTimeout;

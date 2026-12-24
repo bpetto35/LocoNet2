@@ -41,6 +41,8 @@ LN_STATUS LocoNetStream::sendLocoNetPacketTry (uint8_t *packetData, uint8_t pack
         DEBUG ("sendLocoNetPacketTry: Start to send data");
         while (packetLen--)
         {
+            if (_txActivityCallback)
+                _txActivityCallback();
             _serialPort->write (packetData, 1);
 
             uint32_t startMillis = millis();
@@ -98,6 +100,8 @@ void LocoNetStream::process()
         {
             uint8_t inByte = _serialPort->read();
             DEBUG ("process: Byte: %02x", inByte);
+            if (_rxActivityCallback)
+                _rxActivityCallback();
             consume (inByte);
         }
         startCDBackoffTimer();
@@ -147,4 +151,14 @@ void LocoNetStream::startCDBackoffTimer()
 bool LocoNetStream::hasCDBackoffTimerExpired (uint8_t PrioDelay)
 {
     return (_cdBackoffTimeout + (PrioDelay * LocoNetTickTime)) <= micros();
+}
+
+void LocoNetStream::onRxActivity(std::function<void()> callback)
+{
+    _rxActivityCallback = callback;
+}
+
+void LocoNetStream::onTxActivity(std::function<void()> callback)
+{
+    _txActivityCallback = callback;
 }
