@@ -51,7 +51,10 @@ void LocoNetCVAccess::processMessage (const lnMsg* rxPacket) {
             case LNCV_REQID_WRITE:
                 if (_cvWriteCallback) {
                     int8_t ret = _cvWriteCallback(lnPacket->ub.payload.data.deviceClass, lnPacket->ub.payload.data.lncvNumber, lnPacket->ub.payload.data.lncvValue);
-                    if (ret >= 0) {
+                    if (ret == 0) {
+                        // JMRI accept when 0x7F is provided
+                        _locoNet.send(OPC_LONG_ACK, (0x7F & lnPacket->ub.command), 0x7F);
+                    } else if (ret >= 0) {
                         _locoNet.send(OPC_LONG_ACK, (0x7F & lnPacket->ub.command), ret);
                     }
                 }
